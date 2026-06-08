@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Generator</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f7;
+  padding: 20px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 2px 32px rgba(0,0,0,0.08);
+  width: 420px;
+  max-width: 100%;
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #111;
+  margin-bottom: 28px;
+}
+
+.field { margin-bottom: 18px; }
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 7px;
+}
+
+input {
+  width: 100%;
+  border: 1.5px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 15px;
+  color: #111;
+  outline: none;
+  transition: border-color 0.15s;
+  background: #fafafa;
+}
+
+input:focus { border-color: #111; background: #fff; }
+input::placeholder { color: #bbb; }
+
+.style-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.style-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: #888;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.style-btn svg { display: block; }
+
+.style-btn.active {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.style-btn.active svg rect,
+.style-btn.active svg path { fill: #fff; }
+
+.gen-btn {
+  width: 100%;
+  padding: 13px;
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  letter-spacing: -0.2px;
+}
+
+.gen-btn:hover { opacity: 0.85; }
+
+.output {
+  display: none;
+  margin-top: 28px;
+  text-align: center;
+}
+
+canvas {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+}
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 9px 20px;
+  background: transparent;
+  border: 2px solid #e5e5e5;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  transition: all 0.15s;
+}
+
+.dl-btn:hover { border-color: #111; color: #111; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>QR Generator</h1>
+
+  <div class="field">
+    <label>Content</label>
+    <input id="content" type="text" placeholder="https://example.com" value="https://example.com">
+  </div>
+
+  <div class="field">
+    <label>Center Text (optional)</label>
+    <input id="label" type="text" placeholder="scan me">
+  </div>
+
+  <div class="field">
+    <label>Style</label>
+    <div class="style-row">
+      <button class="style-btn active" data-style="sharp">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="2" width="10" height="10" rx="0" fill="#111"/>
+          <rect x="24" y="2" width="10" height="10" rx="0" fill="#111"/>
+          <rect x="2" y="24" width="10" height="10" rx="0" fill="#111"/>
+          <rect x="15" y="2" width="6" height="6" rx="0" fill="#111"/>
+          <rect x="2" y="15" width="6" height="6" rx="0" fill="#111"/>
+          <rect x="24" y="15" width="6" height="6" rx="0" fill="#111"/>
+          <rect x="15" y="24" width="6" height="6" rx="0" fill="#111"/>
+          <rect x="15" y="15" width="6" height="6" rx="0" fill="#111"/>
+        </svg>
+        Sharp
+      </button>
+      <button class="style-btn" data-style="rounded">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="2" width="10" height="10" rx="4" fill="#111"/>
+          <rect x="24" y="2" width="10" height="10" rx="4" fill="#111"/>
+          <rect x="2" y="24" width="10" height="10" rx="4" fill="#111"/>
+          <rect x="15" y="2" width="6" height="6" rx="3" fill="#111"/>
+          <rect x="2" y="15" width="6" height="6" rx="3" fill="#111"/>
+          <rect x="24" y="15" width="6" height="6" rx="3" fill="#111"/>
+          <rect x="15" y="24" width="6" height="6" rx="3" fill="#111"/>
+          <rect x="15" y="15" width="6" height="6" rx="3" fill="#111"/>
+        </svg>
+        Rounded
+      </button>
+    </div>
+  </div>
+
+  <button class="gen-btn" id="generate">Generate QR Code</button>
+
+  <div class="output" id="output">
+    <canvas id="qr" width="400" height="400"></canvas>
+    <br>
+    <button class="dl-btn" id="download">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1v8M4 6l3 3 3-3M1 11h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Download PNG
+    </button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+let style = 'sharp';
+
+document.querySelectorAll('.style-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    style = btn.dataset.style;
+  });
+});
+
+document.getElementById('generate').addEventListener('click', generate);
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function generate() {
+  const content = document.getElementById('content').value.trim();
+  const centerLabel = document.getElementById('label').value.trim();
+  if (!content) return;
+
+  let qr;
+  try {
+    qr = qrcode(0, 'H');
+    qr.addData(content);
+    qr.make();
+  } catch (e) {
+    try {
+      qr = qrcode(1, 'H');
+      qr.addData(content);
+      qr.make();
+    } catch (e2) {
+      alert('Content too long — try a shorter URL.');
+      return;
+    }
+  }
+
+  const canvas = document.getElementById('qr');
+  const ctx = canvas.getContext('2d');
+  const size = 400;
+  const padding = 24;
+  const count = qr.getModuleCount();
+  const qrSize = size - padding * 2;
+  const mod = qrSize / count;
+
+  canvas.width = size;
+  canvas.height = size;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#111111';
+
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (!qr.isDark(row, col)) continue;
+      const x = padding + col * mod;
+      const y = padding + row * mod;
+      if (style === 'rounded') {
+        drawRoundedRect(ctx, x + 0.5, y + 0.5, mod - 1, mod - 1, mod * 0.32);
+      } else {
+        ctx.fillRect(x, y, mod, mod);
+      }
+    }
+  }
+
+  if (centerLabel) {
+    const cx = size / 2;
+    const cy = size / 2;
+    const fontSize = Math.round(Math.min(18, Math.max(11, mod * 2.6)));
+    ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    const tw = ctx.measureText(centerLabel).width;
+    const ph = 9, pv = 6;
+    const bw = tw + ph * 2;
+    const bh = fontSize + pv * 2;
+    const bx = cx - bw / 2;
+    const by = cy - bh / 2;
+
+    ctx.fillStyle = '#ffffff';
+    if (style === 'rounded') {
+      drawRoundedRect(ctx, bx - 2, by - 2, bw + 4, bh + 4, (bh + 4) / 2);
+    } else {
+      ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+    }
+
+    ctx.fillStyle = '#111111';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(centerLabel, cx, cy);
+  }
+
+  document.getElementById('output').style.display = 'block';
+}
+
+document.getElementById('download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'qr-code.png';
+  a.href = document.getElementById('qr').toDataURL('image/png');
+  a.click();
+});
+
+generate();
+</script>
+</body>
+</html>
